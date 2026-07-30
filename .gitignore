@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+
+# Azure Functions
+local.settings.json
+
+# Data volumes
+data/
+
+# IDE
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Preview temp (should be cleaned by scaffold)
+.azure/.preview-temp/
+
+.postgres/
+node_modules/
+dist/

@@ -1,0 +1,43 @@
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - ./.azurite:/data
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: localdev
+      POSTGRES_PASSWORD: localdevpassword
+      POSTGRES_DB: scrapbookdb
+    volumes:
+      - ./.postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U localdev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  db-migrate:
+    image: node:20-slim
+    working_dir: /app/services/scrapbook-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./:/app:ro
+      - ./node_modules:/app/node_modules:ro
+    environment:
+      DATABASE_URL: postgresql://localdev:localdevpassword@postgres:5432/scrapbookdb
+    entrypoint: ["sh", "-c", "sleep 2 && node migrations/migrate.mjs"]
+    restart: "no"
